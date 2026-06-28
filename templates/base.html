@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Reddit Clone{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+  <script>
+    // Apply saved theme before page renders (prevents flash)
+    (function() {
+      const t = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+
+      <!-- Brand -->
+      <a href="{% url 'home' %}" class="brand">
+        <svg class="brand-icon" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="10" cy="10" r="10" fill="#FF4500"/>
+          <path d="M16.67 10a1.46 1.46 0 0 0-2.47-1 7.12 7.12 0 0 0-3.85-1.23l.65-3.07 2.13.45a1 1 0 1 0 1-.97 1 1 0 0 0-.96.68l-2.38-.5a.16.16 0 0 0-.19.12l-.73 3.44a7.14 7.14 0 0 0-3.89 1.23 1.46 1.46 0 1 0-1.61 2.39 2.87 2.87 0 0 0 0 .44c0 2.24 2.61 4.06 5.83 4.06s5.83-1.82 5.83-4.06a2.87 2.87 0 0 0 0-.44 1.46 1.46 0 0 0 .64-1.54zM7.27 11a1 1 0 1 1 1 1 1 1 0 0 1-1-1zm5.58 2.65a3.56 3.56 0 0 1-2.85.87 3.56 3.56 0 0 1-2.85-.87.18.18 0 0 1 .26-.26 3.22 3.22 0 0 0 2.59.73 3.22 3.22 0 0 0 2.59-.73.18.18 0 0 1 .26.26zm-.13-1.65a1 1 0 1 1 1-1 1 1 0 0 1-1 1z" fill="white"/>
+        </svg>
+        <span class="brand-name">reddit</span>
+      </a>
+
+      <!-- Search -->
+      <form class="header-search" action="{% url 'community_list' %}" method="get">
+        <div class="header-search-inner">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+          <input type="text" name="q" placeholder="Search Reddit" value="{{ request.GET.q|default:'' }}" autocomplete="off">
+        </div>
+      </form>
+
+      <!-- Right nav -->
+      <nav class="header-nav">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">🌙</button>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'profile' user.username %}" class="header-username">u/{{ user.username }}</a>
+          <a href="{% url 'create_community' %}" class="btn-header-outline btn-sm">Create</a>
+          <form action="{% url 'logout' %}" method="post" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="btn-header-outline btn-sm">Log Out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-header-outline">Log In</a>
+          <a href="{% url 'signup' %}" class="btn btn-orange btn-sm">Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell {% block shell_modifier %}{% endblock %}">
+    <main>
+      {% if messages %}
+        <ul class="messages-list">
+          {% for message in messages %}
+            <li class="message message-{{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    {% block sidebar %}{% endblock %}
+  </div>
+
+  <!-- Dark/light mode script -->
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('theme', t);
+      toggle.textContent = t === 'dark' ? '☀️' : '🌙';
+    }
+    applyTheme(localStorage.getItem('theme') || 'light');
+    toggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+  </script>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

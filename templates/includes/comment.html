@@ -1,0 +1,54 @@
+{% load humanize %}
+<div class="comment" id="comment-{{ comment.pk }}">
+  <div class="comment-header">
+    <a href="{% url 'profile' comment.author.username %}" class="comment-author">u/{{ comment.author.username|default:"[deleted]" }}</a>
+    <span>{{ comment.score }} point{{ comment.score|pluralize }}</span>
+    <span>•</span>
+    <span>{{ comment.created_at|naturaltime }}</span>
+  </div>
+  <div class="comment-body">{{ comment.body|linebreaksbr }}</div>
+  <div class="comment-actions" data-target-type="comment" data-target-id="{{ comment.pk }}">
+    <!-- Horizontal vote pill -->
+    <div class="comment-vote-wrap">
+      <button class="vote-btn vote-up" aria-label="Upvote" {% if not user.is_authenticated %}disabled{% endif %}>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 8H4z"/></svg>
+      </button>
+      <span class="comment-vote-score">{{ comment.score }}</span>
+      <button class="vote-btn vote-down" aria-label="Downvote" {% if not user.is_authenticated %}disabled{% endif %}>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20l-8-8h16z"/></svg>
+      </button>
+    </div>
+    {% if user.is_authenticated %}
+      <button class="btn-reply-toggle" data-comment-id="{{ comment.pk }}">💬 Reply</button>
+    {% endif %}
+    {% if user == comment.author %}
+      <form method="post" action="{% url 'delete_comment' comment.pk %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn-reply-toggle danger">🗑 Delete</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if user.is_authenticated %}
+    <form class="reply-form" id="reply-form-{{ comment.pk }}" method="post" action="{% url 'add_comment' post.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="parent_id" value="{{ comment.pk }}">
+      <div class="comment-box" style="margin-bottom:8px;">
+        <textarea name="body" placeholder="What are your thoughts?" required></textarea>
+        <div class="comment-box-footer">
+          <button type="submit" class="btn btn-orange btn-xs">Reply</button>
+          &nbsp;
+          <button type="button" class="btn btn-ghost btn-xs" onclick="document.getElementById('reply-form-{{ comment.pk }}').classList.remove('open')">Cancel</button>
+        </div>
+      </div>
+    </form>
+  {% endif %}
+
+  {% if comment.replies.all %}
+    <div class="comment-thread">
+      {% for reply in comment.replies.all %}
+        {% include 'includes/comment.html' with comment=reply post=post %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

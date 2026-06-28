@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{% if editing %}Edit Post{% else %}Submit Post{% endif %} — Reddit Clone{% endblock %}
+{% block shell_modifier %}no-sidebar{% endblock %}
+{% block content %}
+<form class="form-card" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <h1>{% if editing %}Edit Post{% else %}Submit to r/{{ community.name }}{% endif %}</h1>
+  {% if form.non_field_errors %}
+    <div class="field-error" style="margin-bottom:12px;">{{ form.non_field_errors|join:", " }}</div>
+  {% endif %}
+  <div class="field-group">
+    <label>Title</label>
+    {{ form.title }}
+    {% if form.title.errors %}<div class="field-error">{{ form.title.errors|join:", " }}</div>{% endif %}
+  </div>
+  <div class="field-group">
+    <label>Text (optional)</label>
+    {{ form.body }}
+  </div>
+  <div class="field-group">
+    <label>Link (optional)</label>
+    {{ form.link }}
+    {% if form.link.errors %}<div class="field-error">{{ form.link.errors|join:", " }}</div>{% endif %}
+  </div>
+  <div class="field-group">
+    <label>Image (optional)</label>
+    {{ form.image }}
+  </div>
+  <button type="submit" class="btn btn-orange">{% if editing %}Save Changes{% else %}Post{% endif %}</button>
+</form>
+{% endblock %}

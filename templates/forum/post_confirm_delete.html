@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Delete Post? — Reddit Clone{% endblock %}
+{% block shell_modifier %}no-sidebar{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>Delete Post?</h1>
+  <p style="color:var(--color-ink-muted); margin:12px 0;">"{{ object.title }}" will be permanently removed along with all its comments.</p>
+  <form method="post" style="display:flex; gap:8px;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-orange" style="background:#ff585b; border-color:#ff585b;">Delete</button>
+    <a href="{{ object.get_absolute_url }}" class="btn btn-ghost">Cancel</a>
+  </form>
+</div>
+{% endblock %}

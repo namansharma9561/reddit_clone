@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.title }} — Reddit Clone{% endblock %}
+{% block shell_modifier %}no-sidebar{% endblock %}
+
+{% block content %}
+  {% with show_full_body=True %}
+    {% include 'includes/post_card.html' %}
+  {% endwith %}
+
+  <div class="comment-section">
+    {% if user.is_authenticated %}
+      <div class="comment-form-area">
+        <p class="comment-form-label">Comment as <a href="{% url 'profile' user.username %}">u/{{ user.username }}</a></p>
+        <form method="post" action="{% url 'add_comment' post.pk %}">
+          {% csrf_token %}
+          <div class="comment-box">
+            <textarea name="body" placeholder="What are your thoughts?" required></textarea>
+            <div class="comment-box-footer">
+              <button type="submit" class="btn btn-orange btn-sm">Comment</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <hr class="divider">
+    {% else %}
+      <div style="border:1px solid var(--color-border); border-radius:4px; padding:16px; text-align:center; margin-bottom:16px; background:var(--color-input-bg);">
+        <a href="{% url 'login' %}" style="color:var(--color-blue); font-weight:700;">Log in</a>
+        or
+        <a href="{% url 'signup' %}" style="color:var(--color-blue); font-weight:700;">sign up</a>
+        to leave a comment
+      </div>
+    {% endif %}
+
+    <p style="font-size:14px; font-weight:700; color:var(--color-ink); margin-bottom:12px;">{{ post.comment_count }} Comment{{ post.comment_count|pluralize }}</p>
+
+    {% for comment in top_level_comments %}
+      {% include 'includes/comment.html' with comment=comment post=post %}
+      {% if not forloop.last %}<hr class="divider">{% endif %}
+    {% empty %}
+      <p style="text-align:center; color:var(--color-ink-muted); padding:24px 0;">No comments yet — be the first!</p>
+    {% endfor %}
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}{% include 'includes/vote_script.html' %}{% endblock %}

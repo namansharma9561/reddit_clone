@@ -1,0 +1,56 @@
+<script>
+function getCsrfToken() {
+  const cookies = document.cookie.split(';');
+  for (let c of cookies) {
+    const [k, v] = c.trim().split('=');
+    if (k === 'csrftoken') return v;
+  }
+  return '';
+}
+
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.vote-btn');
+  if (!btn || btn.disabled) return;
+
+  const rail = btn.closest('[data-target-type]');
+  if (!rail) return;
+
+  const targetType = rail.dataset.targetType;
+  const targetId = rail.dataset.targetId;
+  const isUp = btn.classList.contains('vote-up');
+  const direction = isUp ? 'up' : 'down';
+
+  try {
+    const resp = await fetch(`/vote/${targetType}/${targetId}/${direction}/`, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': getCsrfToken(), 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    if (!resp.ok) return;
+    const data = await resp.json();
+
+    // Update score display
+    const scoreEl = rail.querySelector('.vote-score, .comment-vote-score');
+    if (scoreEl) scoreEl.textContent = data.score;
+
+    // Update active state
+    const upBtn = rail.querySelector('.vote-up');
+    const downBtn = rail.querySelector('.vote-down');
+    const wasUp = upBtn.classList.contains('voted-up');
+    const wasDown = downBtn.classList.contains('voted-down');
+
+    upBtn.classList.remove('voted-up');
+    downBtn.classList.remove('voted-down');
+
+    if (isUp && !wasUp) upBtn.classList.add('voted-up');
+    if (!isUp && !wasDown) downBtn.classList.add('voted-down');
+  } catch(err) { console.error('Vote error', err); }
+});
+
+// Reply toggle
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn-reply-toggle[data-comment-id]');
+  if (!btn) return;
+  const form = document.getElementById(`reply-form-${btn.dataset.commentId}`);
+  if (form) form.classList.toggle('open');
+});
+</script>

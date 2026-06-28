@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found — Reddit Clone{% endblock %}
+{% block shell_modifier %}no-sidebar{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <div class="icon">🔍</div>
+  <h1 style="font-size:24px; font-weight:700; margin-bottom:8px; color:var(--color-ink);">Page Not Found</h1>
+  <p>The page you're looking for doesn't exist or has been removed.</p>
+  <a href="{% url 'home' %}" class="btn btn-orange">Go Home</a>
+</div>
+{% endblock %}
